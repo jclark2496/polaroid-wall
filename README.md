@@ -67,6 +67,8 @@ Want something to look at? From the repository root, in a second terminal, seed 
 node demo/seed.js http://127.0.0.1:3300 demo-password
 ```
 
+<a id="deployment-vps--caddy--systemd"></a>
+
 In production, leave `SERVE_STATIC` unset and let Caddy or nginx serve the static files. Photos in `/uploads` are always served by the Node process so the viewing session protects them. [docs/deploy.md](docs/deploy.md) walks through a server setup: a system user, the systemd unit, a Caddyfile and the backup job.
 
 <a id="tech-stack"></a>
