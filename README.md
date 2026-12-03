@@ -1,53 +1,53 @@
-# Polaroid Wall
+<h1 id="polaroid-wall">
+  <picture>
+    <source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="docs/readme/cover-mobile-dark.jpg">
+    <source media="(max-width: 650px)" srcset="docs/readme/cover-mobile-light.jpg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/cover-dark.jpg">
+    <img src="docs/readme/cover-light.jpg" alt="Polaroid Wall: guests post photos from their phones and they appear on the venue TV as Polaroids, shown as the photo wall and the TV slideshow with generated demo photos">
+  </picture>
+</h1>
 
-A guest photo-sharing app for weddings, celebrations, and multi-day events. Guests scan a QR code, enter a shared password, snap a photo, and write a short note — it appears on a live Polaroid-style photo wall that everyone can see in real time.
+**Polaroid Wall is a guest photo wall for weddings, celebrations and multi-day events.** Guests scan a QR code, enter a shared password, snap a photo and write a short note. It appears on a live Polaroid-style wall that everyone at the event can see, and on the venue TV.
 
-No cloud dependencies: one small Node process, a SQLite file, and a folder of photos.
+There are no cloud services to sign up for: one small Node process, a SQLite file and a folder of photos. It was built for a six-day wedding with about fifty guests.
 
-![TV slideshow mode](docs/tv-mode.jpg)
+| Stage | Runs on | Tested | License |
+| --- | --- | --- | --- |
+| Live, built for a six-day wedding | Node.js 20+, Express, SQLite and sharp, with Caddy in front | No automated test suite | MIT |
+
+**[Run it locally](#quickstart)** · [Deploy it on a server](docs/deploy.md) · [Settings and admin API](docs/reference.md) · [Build note on forkthis](https://forkthis.ai/polaroid-wall/)
+
+<a id="features"></a>
+
+## What it can do
+
+- **Post a photo from your phone.** Enter the event password once, then post photos with a short note. JPEG, PNG, HEIC/HEIF from iPhones, WebP and GIF all work. A confetti burst fires on every successful upload.
+- **Browse the wall.** Photos sit in a grid of tilted Polaroid cards with the notes in handwritten script. New photos appear within 30 seconds without a page refresh. Filter chips let guests browse by event day (Welcome, Rehearsal, Wedding Day and so on), and returning guests see a "new since your last visit" strip at the top.
+- **Keep a photo.** Tap any card to open it full screen, or save it with its note as a Polaroid PNG.
+- **Put it on the venue TV.** `/tv/` shows a new photo every nine seconds with a slow Ken Burns pan, a live clock, the photo count, and the upload address and password.
+- **Look after the photos.** The admin page at `/admin.html` lets you browse every photo, edit a guest's name or note, delete a photo, or download everything as one ZIP.
+- **Keep it private.** By default the event password gates viewing as well as uploads. Guests enter it once and stay signed in for a month. Set `PRIVATE_WALL=0` for a public wall.
+- **Back it up.** An optional hourly job copies the database and the photos, keeping the last 48 of each.
+
+<a id="tv--slideshow-mode"></a>
+
+## See it
 
 | Photo wall | Admin panel |
 |---|---|
-| ![Photo wall](docs/wall-desktop.jpg) | ![Admin dashboard](docs/admin-dashboard.jpg) |
+| <img src="docs/wall-desktop.jpg" alt="The photo wall: a grid of tilted Polaroids with handwritten notes and an Add your photo button"> | <img src="docs/admin-dashboard.jpg" alt="The admin panel: a grid of every photo with edit, delete and download controls"> |
 
-*Screenshots use generated demo photos and made-up guests (see [`demo/`](demo)).*
+<p align="center">
+  <img src="docs/tv-mode.jpg" alt="TV slideshow: one Polaroid of a ceremony setup with a handwritten note, the photo count, and the upload address and password in the corner">
+</p>
 
----
+The screenshots use generated demo photos and made-up guests (see [`demo/`](demo)).
 
-## Features
+<a id="quick-start-local-dev"></a>
 
-- **Polaroid photo wall** — responsive grid of tilted Polaroid cards with guest notes in handwritten script
-- **Private by default** — the shared event password gates uploads *and* viewing; guests enter it once and get a month-long signed session (set `PRIVATE_WALL=0` for a public wall)
-- **Live updates** — wall polls every 30 seconds; new photos appear without a page refresh
-- **Day/event filter chips** — sticky pill nav lets guests browse photos by event day (Welcome, Rehearsal, Wedding Day, etc.)
-- **"New since your last visit" strip** — returning guests see what they missed at the top
-- **Lightbox + Save Polaroid** — tap any card to open fullscreen; download a shareable Polaroid PNG via Canvas API
-- **TV/slideshow mode** — fullscreen display designed for a venue screen; cycles through photos with Ken Burns effect and wake lock
-- **Confetti burst** — canvas confetti fires on every successful upload
-- **Admin panel** (`/admin.html`) — password-protected photo grid with edit, delete, and bulk ZIP download
-- **Hourly backups** — SQLite hot backup + uploads tarball, 48-snapshot rolling retention
-- **Zero external dependencies** — no S3, no auth service, no database server; just Node + SQLite + a VPS
+## Quickstart
 
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | Single static HTML file — no framework, no build step |
-| Backend | Node.js 20 + Express 4 |
-| ZIP export | `archiver` |
-| Image processing | `sharp` (resize, JPEG re-encode, EXIF auto-rotation) |
-| Database | SQLite via `better-sqlite3` (WAL mode) |
-| Reverse proxy | Caddy (handles SSL automatically) |
-| Process manager | systemd |
-| Fonts | Google Fonts: Cormorant Garamond, Dancing Script, Jost |
-
-**Supported upload formats:** JPEG, PNG, HEIC/HEIF (iPhone), WebP, GIF
-
----
-
-## Quick Start (local dev)
+Needs Node.js 20 or newer. This runs everything from one process on your own machine.
 
 ```bash
 cd server
@@ -61,172 +61,21 @@ node server.js
 
 Open <http://127.0.0.1:3300/> (wall), `/tv/` (slideshow) and `/admin.html` (admin).
 
-Want something to look at? Seed it with the bundled demo photos:
+Want something to look at? From the repository root, in a second terminal, seed it with the bundled demo photos:
 
 ```bash
 node demo/seed.js http://127.0.0.1:3300 demo-password
 ```
 
-In production, leave `SERVE_STATIC` unset and let Caddy or nginx serve the static files (see Deployment). Photos in `/uploads` are always served by the Node process so the viewing session protects them.
+<a id="deployment-vps--caddy--systemd"></a>
 
----
+In production, leave `SERVE_STATIC` unset and let Caddy or nginx serve the static files. Photos in `/uploads` are always served by the Node process so the viewing session protects them. [docs/deploy.md](docs/deploy.md) walks through a server setup: a system user, the systemd unit, a Caddyfile and the backup job.
 
-## Configuration
+<a id="tech-stack"></a>
+<a id="project-structure"></a>
+<a id="security-notes"></a>
 
-All event-specific text lives in the `CONFIG` block in `js/config.js`:
-
-```js
-const CONFIG = {
-  names:         'Alex & Jordan',           // displayed in hero and header
-  monogram:      'A♡J',                     // short monogram for header + footer
-  eventDate:     '2026-06-21T17:00:00-05:00', // ISO datetime of main event (for countdown)
-  eventLabel:    'The Big Day',             // shown in sticky header
-  venue:         '[Your Venue]',            // short venue name
-  location:      '[Your City]',             // city shown in header
-  headerRight:   'Jun 21, 2026<br>[Venue]', // top-right header text (HTML ok)
-  heroDate:      'Saturday, June 21, 2026 · 5:00 PM',
-  heroVenue:     '[Your Venue Name · Your City]',
-  countdownText: 'until the big day.',
-  days: [
-    { id:'2026-06-19', label:'Arrival' },
-    { id:'2026-06-20', label:'Rehearsal' },
-    { id:'2026-06-21', label:'The Big Day', wedding:true },
-    { id:'2026-06-22', label:'Farewell' },
-  ]
-};
-```
-
-Also update the **Itinerary modal** in `index.html` (search for `<!-- ITINERARY MODAL -->`) with your actual schedule.
-
-For the **TV page**, update the names, domain and password text in `tv/index.html`.
-
----
-
-## Backend Environment Variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `UPLOAD_PASSWORD` | `changeme` | Shared password guests use to upload |
-| `ADMIN_PASSWORD` | same as upload | Password for admin endpoints |
-| `SESSION_SECRET` | random per start | Signs viewing sessions. Set it (`openssl rand -hex 32`) so guests stay signed in across restarts |
-| `PRIVATE_WALL` | `1` | `1` requires the event password to see the wall and photos. `0` makes viewing public; uploads still need the password |
-| `PORT` | `3300` | Port the server listens on |
-| `SERVE_STATIC` | unset | Set to `1` (or a directory path) to serve the static site from Node — dev/demo only |
-| `APP_DIR` | `/opt/polaroid-wall` | App directory (SQLite DB lives here) |
-| `WEB_ROOT` | `/var/www/polaroid-wall` | Web root (uploaded photos served from here) |
-
-Set these in your systemd unit or `.env` file — **never hardcode passwords in source**.
-
----
-
-## Deployment (VPS + Caddy + systemd)
-
-### 1. Create a system user
-
-```bash
-useradd --system --no-create-home --shell /usr/sbin/nologin polaroid-wall
-```
-
-### 2. Create directories and set permissions
-
-```bash
-mkdir -p /opt/polaroid-wall/data
-mkdir -p /var/www/polaroid-wall/uploads/thumbs
-chown -R polaroid-wall:polaroid-wall /opt/polaroid-wall /var/www/polaroid-wall
-```
-
-### 3. Deploy the app
-
-```bash
-# Copy server files
-cp -r server/* /opt/polaroid-wall/
-cd /opt/polaroid-wall && npm install --omit=dev
-
-# Copy frontend files
-cp index.html /var/www/polaroid-wall/
-cp -r tv /var/www/polaroid-wall/
-# Static pages and hero image
-cp admin.html robots.txt /var/www/polaroid-wall/
-cp -r js img /var/www/polaroid-wall/
-```
-
-### 4. Install and start the systemd service
-
-```bash
-# Edit the service file to set your passwords first
-cp server/polaroid-wall.service /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable --now polaroid-wall
-```
-
-### 5. Configure Caddy
-
-```
-your-domain.com {
-    root * /var/www/polaroid-wall
-
-    # The app checks the viewing session before serving any photo
-    reverse_proxy /api/* 127.0.0.1:3300
-    reverse_proxy /uploads/* 127.0.0.1:3300
-    file_server
-
-    header {
-        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-        X-Content-Type-Options nosniff
-        Referrer-Policy same-origin
-        Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
-        Strict-Transport-Security "max-age=31536000"
-        X-Robots-Tag "noindex, nofollow"
-        -Server
-    }
-}
-```
-
-Upgrading from an earlier version? Caddy used to serve `/uploads` straight from disk. Route it to the app as above, or photos stay public.
-
-```bash
-systemctl reload caddy
-```
-
-### 6. Set up hourly backups (optional)
-
-```bash
-chmod +x /opt/polaroid-wall/backup.sh
-echo "0 * * * * root /opt/polaroid-wall/backup.sh >> /var/log/polaroid-wall-backup.log 2>&1" \
-  > /etc/cron.d/polaroid-wall-backup
-```
-
----
-
-## Admin Panel
-
-Open `/admin.html` and sign in with `ADMIN_PASSWORD` (or the upload password if no admin password is set). The password is kept in `sessionStorage` only. The page lets you browse every photo, edit a guest's name or note, delete a photo, and download everything as a ZIP. It isn't linked from the guest pages, so bookmark it. It uses the `X-Admin-Password` header against these endpoints, and wrong passwords count toward the same lockout as the guest password:
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/admin/check` | Verify admin password |
-| `GET` | `/api/photos` | List photos (needs a viewing session or the admin header when the wall is private) |
-| `DELETE` | `/api/photos/:id` | Delete a photo and its files |
-| `PATCH` | `/api/admin/photos/:id` | Edit guest name or note |
-| `GET` | `/api/admin/download-all` | Download all photos as a ZIP |
-
----
-
-## TV / Slideshow Mode
-
-Navigate to `/tv/` on your event domain. Designed to run on a TV or monitor at the venue:
-
-- Cycles through all uploaded photos every 9 seconds with a Ken Burns effect
-- Polls for new photos every 30 seconds
-- Shows live clock, photo count, and upload URL/password
-- Uses Wake Lock API to prevent screen sleep
-- Hides cursor after 3 seconds of inactivity
-
-Update the domain and password text in `tv/index.html` before deploying. On a private wall the TV asks for the event password once and keeps a month-long session.
-
----
-
-## Project Structure
+## How it’s built
 
 ```
 polaroid-wall/
@@ -251,24 +100,68 @@ polaroid-wall/
 ├── demo/
 │   ├── seed.js             # Uploads the demo photos to a running server
 │   └── photos/             # Generated demo images (no real people)
-└── docs/                   # README screenshots
+└── docs/                   # Screenshots, the deploy guide and the reference
 ```
 
+- **One process, one file.** Node.js 20 and Express 4 with five dependencies: `multer` for uploads, `sharp` for images, `better-sqlite3` for the database (in WAL mode), and `archiver` for the ZIP export. The front end is plain HTML and JavaScript with no framework and no build step. Fonts are Cormorant Garamond, Dancing Script and Jost from Google Fonts.
+- **Phone photos.** `sharp` turns each upload upright from its EXIF data, re-encodes it as JPEG at up to 2048 pixels, and crops a 640-pixel thumbnail around the most interesting part of the picture. Re-encoding drops EXIF data, GPS location included. Formats are identified by their magic bytes, with dimension and pixel limits checked before decoding.
+- **Files.** Names are random and chosen by the server. Each photo is written to a `.part` file and renamed when complete. Photos are served with no dotfiles and no directory listing.
+- **Sessions.** A viewing session is an HMAC-SHA256-signed expiry in an `HttpOnly`, `SameSite=Lax` cookie, issued only after the event password. Passwords are compared in constant time. Eight wrong guesses per IP in 15 minutes, on the guest or admin password, lock that IP out until the window passes. Uploads are limited to 200 per IP per 15 minutes, generous for shared venue Wi-Fi.
+- **Headers.** A Content-Security-Policy with `script-src 'self'`, so there are no inline scripts or handlers anywhere, plus `frame-ancestors 'none'`, `nosniff` and `noindex`. `robots.txt` disallows everything.
+- **On the server.** A dedicated `nologin` user under systemd hardening, writing to two folders only and listening on 127.0.0.1 behind Caddy, which handles HTTPS. `backup.sh` takes a hot SQLite backup and a tarball of the uploads.
+- **The Polaroid download.** Each saved Polaroid is drawn with the Canvas API in the guest's own browser, so the server never renders images on request.
+
+## One design decision
+
+**Built for a TV nobody touches.** During a wedding nobody walks over to fix the TV, so it looks after itself. It holds a wake lock so the screen never sleeps, hides the cursor after three seconds, and checks for new photos every 30 seconds. On a private wall it asks for the event password once and keeps a month-long session.
+
+<a id="configuration"></a>
+<a id="backend-environment-variables"></a>
+
+## Make it yours
+
+All event-specific text lives in the `CONFIG` block in `js/config.js`:
+
+```js
+const CONFIG = {
+  names:         'Alex & Jordan',           // displayed in hero and header
+  monogram:      'A♡J',                     // short monogram for header + footer
+  eventDate:     '2026-06-21T17:00:00-05:00', // ISO datetime of main event (for countdown)
+  eventLabel:    'The Big Day',             // shown in sticky header
+  venue:         '[Your Venue]',            // short venue name
+  location:      '[Your City]',             // city shown in header
+  headerRight:   'Jun 21, 2026<br>[Venue]', // top-right header text (HTML ok)
+  heroDate:      'Saturday, June 21, 2026 · 5:00 PM',
+  heroVenue:     '[Your Venue Name · Your City]',
+  countdownText: 'until the big day.',
+  days: [
+    { id:'2026-06-19', label:'Arrival' },
+    { id:'2026-06-20', label:'Rehearsal' },
+    { id:'2026-06-21', label:'The Big Day', wedding:true },
+    { id:'2026-06-22', label:'Farewell' },
+  ]
+};
+```
+
+- **The itinerary.** Update the itinerary modal in `index.html` (search for `<!-- ITINERARY MODAL -->`) with your actual schedule.
+- **The TV page.** Update the names, domain and password text in `tv/index.html`.
+- **The hero image.** Replace `img/hero.jpg` with your own.
+- **Passwords and privacy.** Set `UPLOAD_PASSWORD`, `ADMIN_PASSWORD`, `SESSION_SECRET` and `PRIVATE_WALL` as environment variables in your systemd unit or `.env` file, never in source. [docs/reference.md](docs/reference.md) lists every variable and the admin API.
+
+<a id="admin-panel"></a>
+
+## Known limits
+
+- **One shared password.** Guests share the event password; there are no individual guest accounts. The admin page isn't linked from the guest pages, so bookmark it.
+- **Polling, not push.** The wall and the TV check for new photos every 30 seconds, so a new photo can take up to half a minute to appear.
+- **One server.** Photos and the database live on the same machine as the app, and the backup job keeps its copies there too. Copy them elsewhere if you want off-site backups.
+
+<a id="license"></a>
+
+## Credits and license
+
+[MIT License](LICENSE), copyright 2026 Jason Clark. Built on Express, sharp, better-sqlite3, multer and archiver.
+
 ---
 
-## Security Notes
-
-- **Private wall:** viewing the wall, the photo list and every photo file needs a session. The session is an HMAC-SHA256-signed expiry in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` behind HTTPS), issued only after the event password.
-- **Passwords** are compared with `crypto.timingSafeEqual`. Eight wrong guesses per IP in 15 minutes, on the guest *or* admin password, return HTTP 429 until the window passes.
-- **Upload rate limiting:** 200 uploads per IP per 15 minutes.
-- **Image validation:** formats are identified by their magic bytes (PNG, GIF, JPEG, WebP, HEIC/AVIF) with dimension limits checked before decoding, and `sharp` runs with `limitInputPixels` as a decompression bomb guard.
-- **Metadata:** every photo is re-encoded, which drops EXIF data including GPS location.
-- **Files:** names are random and generated by the server, written to `.part` files and renamed atomically. Photos are served with `dotfiles: deny` and no directory listing.
-- **Headers:** a Content-Security-Policy with `script-src 'self'` (no inline scripts or handlers anywhere), `frame-ancestors 'none'`, `nosniff`, a same-origin referrer policy, a Permissions-Policy, and `X-Robots-Tag: noindex`. Every page also carries `noindex`, and `robots.txt` disallows everything.
-- **Host:** a dedicated `nologin` user under systemd hardening, write access to two folders only, listening on 127.0.0.1.
-
----
-
-## License
-
-[MIT](LICENSE) © 2026 Jason Clark
+<p><img src="docs/readme/fork.svg" width="18" height="18" alt=""> <b>Part of <a href="https://forkthis.ai/">forkthis</a></b> · projects and proofs of concept · <a href="https://forkthis.ai/polaroid-wall/">Polaroid Wall’s build note</a></p>

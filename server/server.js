@@ -159,7 +159,7 @@ app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '64kb' }));
 app.use(express.urlencoded({ extended: false, limit: '64kb' }));
 
-// Security headers for everything this process serves. The Caddy example in the README sets the same.
+// Security headers for everything this process serves. The Caddy example in docs/deploy.md sets the same.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
